@@ -1,17 +1,12 @@
+{{ $language := .Language }}
 <!doctype html>
 <html lang="{{ .Language }}">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
-        />
-        <link
-            rel="stylesheet"
-            href="/css/leaflet.css"
-        />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css" />
+        <link rel="stylesheet" href="/css/leaflet.css"/>
         <link rel="stylesheet" href="/css/style.css"/>
         <title>🌍 Де...</title>
         <script type="importmap">
@@ -24,28 +19,36 @@
     </head>
     <body>
         <nav>
-                <ul>
-                    <li><strong>🌍 Де...</strong></li>
-                </ul>
-                <ul>
-                    <li class="progress">0/5</li>
-                    <li class="score" style="display: none;">10 points</li>
-                    <li><button type="button" class="difficulty">🌍</button></li>
-                    <li><a href="https://github.com/SMillerDev/de">About</a></li>
-                </ul>
-            </nav>
+            <ul>
+                <li><strong>🌍 Де...</strong></li>
+                <li><a href="https://github.com/SMillerDev/de" target="_blank">?</a></li>
+            </ul>
+            <ul>
+                <li class="progress" title="Game progress">0/0</li>
+                <li class="score" title="Game score">Distance: <span>0m</span></li>
+                <li><button type="button" class="difficulty" title="Game difficulty">🌍</button></li>
+                {{ range .Languages }}
+                <li><a href="/?language={{ . }}" {{ if eq . $language }}aria-current="page"{{end}}>{{ . }}</a></li>
+                {{ end }}
+            </ul>
+        </nav>
         <main class="container-fluid game">
             <div id="map"></div>
+        </main>
+        <template>
             <article class="prompt">
                 <main>
                     <p>Welcome to the game, click where you think the location is</p>
                 </main>
                 <div role="group">
-                    <button type="button" class="next">Next</button>
+                    <button type="button" class="next" title="Next question">Next</button>
                 </div>
             </article>
-        </main>
-        <script>window.selectedLanguage = {{ .Language }};</script>
+        </template>
+        <script>
+          window.selectedLanguage = {{ .Language }};
+          window.messages = {{ .Messages }};
+        </script>
         <script type="module" src="/js/main.mjs"></script>
     </body>
 </html>
