@@ -24,5 +24,4 @@ func DbClose() {
 }
 
 func SetAssetFS(fs embed.FS) { ui.AssetFS = fs }
-
-func SetHtmlFS(fs embed.FS) { ui.HtmlFS = fs }
+func SetHtmlFS(fs embed.FS)  { ui.HtmlFS = fs }

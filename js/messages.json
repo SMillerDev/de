@@ -1,0 +1,50 @@
+{
+"no_questions": {
+  "en": "No questions today",
+  "uk": "Сьогодні запитань немає"
+},
+  "distance_total": {
+    "en": "Distance: {0} km",
+    "uk": "Відстань: {0} км"
+  },
+  "distance_compound": {
+    "en": "You clicked {0} {1} away from {2}",
+    "uk": "Ви натиснули за {0} {1} від {2}"
+  },
+    "unit_meters": {
+    "en": "meters",
+    "uk": "метри"
+  },
+    "unit_kilometers": {
+    "en": "kilometers",
+    "uk": "кілометрів"
+  },
+  "welcome_title": {
+    "en": "Welcome to the game, click where you think the location is.",
+    "uk": "Ласкаво просимо до гри; натисніть там, де, на вашу думку, знаходиться це місце."
+  },
+    "next_title": {
+    "en": "Next",
+    "uk": "Далі"
+  },
+  "location_reference": {
+    "en": "the location",
+    "uk": "цього місця"
+  },
+  "score_other": {
+    "en": "The end, you were off by {0} km",
+    "uk": "Кінець, ви помилилися на {0} км"
+  },
+  "score_medium": {
+    "en": "Nice try, you were off by {0} km",
+    "uk": "Непогана спроба, ви помилилися на {0} км"
+  },
+  "score_decent": {
+    "en": "Well done, you were off by only {0} km",
+    "uk": "Молодець, ти помилився на {0} км"
+  },
+  "score_perfect": {
+    "en": "Perfect, you found all locations!",
+    "uk": "Чудово, ви знайшли всі місця!"
+  }
+}

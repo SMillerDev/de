@@ -4,7 +4,6 @@ import {
 	LatLng,
 	LeafletMap,
 	Marker,
-	Path,
 	Polyline,
   TileLayer,
 	FeatureGroup
@@ -60,20 +59,23 @@ function toggleButton(show) {
 		: "none";
 }
 
-function setText(text) {
+function setDialogText(text) {
 	document.querySelector(".prompt main p").innerHTML = text;
 }
 
-function distanceString(distance, name = "the location") {
+function distanceString(distance, name = null) {
 	if (distance === 0) {
 		return `🎉 You found ${name}!`;
 	}
-	var unit = "meters";
+	var unit = getText("unit_meters");
 	if (distance > 1000) {
 		distance = distance / 1000;
-		unit = "kilometers";
+		unit = getText("unit_kilometers");
+  }
+  if (name === null) {
+    name = getText('location_reference');
 	}
-	return `You clicked ${Math.floor(distance)} ${unit} away from ${name}`;
+	return getText('distance_compound', Math.floor(distance), unit, name);
 }
 
 function getAnswers() {
@@ -105,13 +107,12 @@ function totalDistance() {
 }
 
 function setProgress() {
-	const progress = `${Object.keys(getAnswers()).length} / ${window.questionIds.length}`;
-	console.debug(`Question ${progress}`);
+	const progress = `${window.question === window.questionIds.length ? window.question : (window.question + 1)} / ${window.questionIds.length}`;
 	document.querySelector("nav li.progress").innerHTML = progress;
 
 	var distance = Math.floor(totalDistance() / 1000);
 	document.querySelector("nav li.score").style.display = "block";
-	document.querySelector("nav li.score").innerHTML = `Distance: ${distance} km`;
+	document.querySelector("nav li.score").innerHTML = getText('distance_total', distance);
 }
 
 function drawLocation(location) {
@@ -131,7 +132,7 @@ function onMapClick(e) {
 	console.debug(`Clicked at ${e.latlng}`);
 	const location = drawLocation(getCurrentQuestion().answer).addTo(map);
 	if (location.getBounds().contains(e.latlng)) {
-		setText(distanceString(0));
+		setDialogText(distanceString(0));
 		recordAnswer(0, e.latlng);
 		toggleButton(true);
 
@@ -144,7 +145,7 @@ function onMapClick(e) {
   answerLayer.addLayer(location);
   answerLayer.addTo(map);
   map.flyToBounds(answerLayer)
-	setText(distanceString(distance));
+	setDialogText(distanceString(distance));
 	recordAnswer(distance, e.latlng);
 	toggleButton(true);
 }
@@ -189,14 +190,16 @@ function gameEnded() {
 	toggleButton(false);
   var distance = Math.floor(totalDistance() / 1000);
 
-  let rating = 'The end';
+  let rating = getText('score_other', distance);
   if (distance == 0) {
-    rating = 'Perfect';
-  } else if (distance < 5) {
-    rating = 'Well done'
+    rating = getText('score_perfect', distance);
+  } else if (distance < 25) {
+    rating = getText('score_decent', distance)
+  } else if (distance < 50) {
+    rating = getText('score_medium', distance)
   }
-	setText(
-		`<em>${rating}, you were off by ${distance} km</em><br/><br/> ${answerStrings.join("\n")}`,
+	setDialogText(
+		`<em>${rating}</em><br/><br/> ${answerStrings.join("\n")}`,
 	);
 	return true;
 }
@@ -223,7 +226,7 @@ function initQuestion() {
 	map.fitBounds(baseLocation.getBounds());
 	toggleButton(false);
 	setProgress();
-	setText(getCurrentQuestion().prompts[window.selectedLanguage]);
+	document.querySelector(".prompt main p").innerHTML = getCurrentQuestion().prompts[window.selectedLanguage];
 }
 
 async function onNextClick() {
@@ -233,32 +236,7 @@ async function onNextClick() {
 	window.question++;
 	clearMap();
 	initQuestion();
-}
-
-const base = await getData("base.geo.json");
-const baseLocation = new GeoJSON(base);
-map.fitBounds(baseLocation.getBounds());
-
-const data = await getData("today.json");
-if (data === null) {
-	alert("failed to load data!");
-}
-shouldRestart(data.playDate);
-window.gameData = data.data;
-window.questionIds = Object.getOwnPropertyNames(window.gameData);
-if (window.questionIds.length === 0) {
-	setText("No questions today!");
-} else {
-	const diff = window.questionIds.filter(
-		(x) => !Object.getOwnPropertyNames(getAnswers()).includes(x),
-	);
-	if (diff.length === 0) {
-		window.question = window.questionIds.length;
-		gameEnded();
-	}
-}
-
-function isEasy() {
+}function isEasy() {
   return localStorage.getItem("mode") !== "hard"
 }
 
@@ -275,8 +253,63 @@ function onDifficultyClick() {
   location.reload();
 }
 
+function initGame() {
+  map.on("click", onMapClick);
+  let temp = document.getElementsByTagName("template").item(0);
+  let clon = temp.content.cloneNode(true);
+  clon.querySelector('main p').innerHTML = getText('welcome_title');
+  clon.querySelector('button.next').innerHTML = getText('next_title');
+
+  document.getElementsByTagName("main").item(0).appendChild(clon);
+
+  document.querySelector("button.difficulty").innerHTML = isEasy() ? "🌐" : "🌍"
+  document.querySelector("button.difficulty").addEventListener("click", onDifficultyClick);
+  document.querySelector("button.next").addEventListener("click", onNextClick);
+}
+
+function getText(id, ...values) {
+  if (Object.hasOwn(window.messages, id) == false) {
+    console.error("Failed to fetch translation for id: ", id)
+    return id
+  }
+  const item = window.messages[id];
+  if (Object.hasOwn(item, selectedLanguage) == false) {
+    console.error("Unexpected language for id: ", id);
+    let languages = Object.keys(o).sort();
+    return format(item[languages[0]], ...values);
+  }
+
+  return format(item[selectedLanguage], ...values);
+}
+
+function format(str, ...values) {
+  return str.replace(/{(\d+)}/g, function(match, index) {
+    return typeof values[index] !== 'undefined' ? values[index] : match;
+  });
+}
+
+const base = await getData("base.geo.json");
+const baseLocation = new GeoJSON(base);
+map.fitBounds(baseLocation.getBounds());
+
+const data = await getData("today.json");
+if (data === null) {
+	alert("failed to load data!");
+}
+shouldRestart(data.playDate);
+initGame();
+window.gameData = data.data;
+window.questionIds = Object.getOwnPropertyNames(window.gameData);
+if (window.questionIds.length === 0) {
+	setDialogText('no_questions');
+} else {
+	const diff = window.questionIds.filter(
+		(x) => !Object.getOwnPropertyNames(getAnswers()).includes(x),
+	);
+	if (diff.length === 0) {
+		window.question = window.questionIds.length;
+		gameEnded();
+	}
+}
+
 setProgress();
-map.on("click", onMapClick);
-document.querySelector("button.difficulty").innerHTML = isEasy() ? "🌐" : "🌍"
-document.querySelector("button.difficulty").addEventListener("click", onDifficultyClick);
-document.querySelector("button.next").addEventListener("click", onNextClick);
