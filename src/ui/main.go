@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"slices"
 )
 
 var HtmlFS embed.FS
@@ -15,7 +16,9 @@ func HtmlHandler(w http.ResponseWriter, r *http.Request) {
 
 	page := "html/index.html"
 	var data MainPageData = MainPageData{
-		Language: getSelectedLanguage(r),
+		Language:  getSelectedLanguage(r),
+		Languages: getLanguages(),
+		Messages:  getMessages(),
 	}
 
 	w.Header().Add("Content-Type", "text/html; charset=utf-8")
@@ -39,12 +42,20 @@ func HtmlHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 type MainPageData struct {
-	Language string
+	Language  string
+	Languages []string
+	Messages  Messages
 }
 
 func getSelectedLanguage(r *http.Request) string {
-	if r.Header.Get("Accept-Language") != "" {
-		log.Printf("Accepting languages: %s", r.Header.Get("Accept-Language"))
+	requestLang := r.FormValue("language")
+	languages := getLanguages()
+	if requestLang == "" {
+		return languages[0]
 	}
-	return getLanguages()[0]
+	index := slices.Index(languages, requestLang)
+	if index == -1 {
+		return languages[0]
+	}
+	return languages[index]
 }
