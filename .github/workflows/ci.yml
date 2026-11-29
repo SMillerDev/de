@@ -23,13 +23,14 @@ jobs:
         persist-credentials: false
     - name: Check variablee documentation examples
       run: |
-        for var in $(git grep -r -e 'os.Getenv' -e 'os.LookupEnv' | sed -E 's/.*\("(.*)"\).*/\1/')
-          if grep "export ${var}=" .env.example
+        for var in $(git grep -r -e 'os.Getenv' -e 'os.LookupEnv' --exclude-dir=.github | sed -E 's/.*\("(.*)"\).*/\1/')
+        do
+          if grep "export ${var}=" .env.example; then
             continue;
           fi
           echo "No example documented for: $var"
           exit 1
-        end
+        done
   build:
     runs-on: ubuntu-latest
     permissions:
