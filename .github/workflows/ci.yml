@@ -12,6 +12,25 @@ on:
     branches: [ "main" ]
 
 jobs:
+  check:
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+    cache-mode: none
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Check variablee documentation examples
+      run: |
+        for var in $(git grep -r -e 'os.Getenv' -e 'os.LookupEnv' | sed -E 's/.*\("(.*)"\).*/\1/')
+        do
+          if grep "export ${var}=" .env.example
+            continue;
+          fi
+          echo "No example documented for: $var"
+          exit 1
+        done
   build:
     runs-on: ubuntu-latest
     permissions:
