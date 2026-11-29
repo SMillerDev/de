@@ -200,7 +200,25 @@ function gameEnded() {
   }
 	setDialogText(
 		`<em>${rating}</em><br/><br/> ${answerStrings.join("\n")}`,
-	);
+  );
+  document.querySelector("button.next").innerHTML = getText('share_title');
+  toggleButton(true);
+  document.querySelector("button.next").addEventListener("click", async () => {
+    let shareData = {
+      title: "🌍 Де...",
+      text: rating,
+      url: window.location.href,
+    };
+    try {
+      if (!navigator.canShare || !navigator.canShare(shareData)) {
+        navigator.clipboard.writeText(`${rating}\n\n${window.location.href}`);
+        return;
+      }
+      await navigator.share(shareData);
+    } catch (err) {
+      console.error(`Error: ${err}`);
+    }
+  });
 	return true;
 }
 
