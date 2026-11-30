@@ -11,6 +11,10 @@ on:
   pull_request:
     branches: [ "main" ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-slim
@@ -23,7 +27,7 @@ jobs:
         persist-credentials: false
     - name: Check variablee documentation examples
       run: |
-        for var in $(git grep -r -e 'os.Getenv' -e 'os.LookupEnv' --exclude-dir=.github | sed -E 's/.*\("(.*)"\).*/\1/')
+        for var in $(git grep -r -e 'os.Getenv("' -e 'os.LookupEnv("' -e 'getEnvOrDefault("' -e 'getEnv("' -- ':!.github/*' | awk -F '"' '{print $2}')
         do
           if grep "export ${var}=" .env.example; then
             continue;

@@ -19,6 +19,7 @@ func HtmlHandler(w http.ResponseWriter, r *http.Request) {
 		Language:  getSelectedLanguage(r),
 		Languages: getLanguages(),
 		Messages:  getMessages(),
+		MapUrls:   getMapUrls(),
 	}
 
 	w.Header().Add("Content-Type", "text/html; charset=utf-8")
@@ -41,10 +42,16 @@ func HtmlHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+type MapUrls struct {
+	Easy string `json:"easy,case:ignore"`
+	Hard string `json:"hard,case:ignore"`
+}
+
 type MainPageData struct {
 	Language  string
 	Languages []string
 	Messages  Messages
+	MapUrls   MapUrls
 }
 
 func getSelectedLanguage(r *http.Request) string {
@@ -58,4 +65,11 @@ func getSelectedLanguage(r *http.Request) string {
 		return languages[0]
 	}
 	return languages[index]
+}
+
+func getMapUrls() MapUrls {
+	return MapUrls{
+		Easy: getEnvOrDefault("MAP_URL_EASY", "https://tile.openstreetmap.org/{z}/{x}/{y}.png"),
+		Hard: getEnvOrDefault("MAP_URL_HARD", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"),
+	}
 }
