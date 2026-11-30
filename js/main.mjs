@@ -1,12 +1,12 @@
 import {
+	FeatureGroup,
 	GeoJSON,
 	Icon,
 	LatLng,
 	LeafletMap,
 	Marker,
 	Polyline,
-  TileLayer,
-	FeatureGroup
+	TileLayer,
 } from "leaflet";
 
 window.gameData = {};
@@ -26,15 +26,16 @@ const map = new LeafletMap("map", { zoomControl: false }).setView(
 
 let layer = null;
 if (localStorage.getItem("mode") !== "hard") {
-  layer = new TileLayer("https://tiles.openstreetmap.org.ua/osm/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org.ua/copyright">OpenStreetMap</a>',
-  })
+	layer = new TileLayer(window.mapUrls.easy, {
+		maxZoom: 19,
+		attribution:
+			'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+	});
 } else {
-  layer = new TileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-  })
+	layer = new TileLayer(window.mapUrls.hard, {
+		attribution:
+			"Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community",
+	});
 }
 layer.addTo(map);
 
@@ -71,11 +72,11 @@ function distanceString(distance, name = null) {
 	if (distance > 1000) {
 		distance = distance / 1000;
 		unit = getText("unit_kilometers");
-  }
-  if (name === null) {
-    name = getText('location_reference');
 	}
-	return getText('distance_compound', Math.floor(distance), unit, name);
+	if (name === null) {
+		name = getText("location_reference");
+	}
+	return getText("distance_compound", Math.floor(distance), unit, name);
 }
 
 function getAnswers() {
@@ -98,21 +99,24 @@ function recordAnswer(distance, latlng) {
 }
 
 function totalDistance() {
-  var distance = 0;
+	var distance = 0;
 	const answers = getAnswers();
 	for (const id in answers) {
 		distance = distance + answers[id].distance;
-  }
-  return distance;
+	}
+	return distance;
 }
 
 function setProgress() {
-	const progress = `${window.question === window.questionIds.length ? window.question : (window.question + 1)} / ${window.questionIds.length}`;
+	const progress = `${window.question === window.questionIds.length ? window.question : window.question + 1} / ${window.questionIds.length}`;
 	document.querySelector("nav li.progress").innerHTML = progress;
 
 	var distance = Math.floor(totalDistance() / 1000);
 	document.querySelector("nav li.score").style.display = "block";
-	document.querySelector("nav li.score").innerHTML = getText('distance_total', distance);
+	document.querySelector("nav li.score").innerHTML = getText(
+		"distance_total",
+		distance,
+	);
 }
 
 function drawLocation(location) {
@@ -120,9 +124,9 @@ function drawLocation(location) {
 }
 
 function drawPickDiff(target, pick) {
-	let marker = new Marker(pick, { icon: mapIcon });
-  let line = new Polyline([pick, target], { color: "grey", dashArray: "4" });
-  return new FeatureGroup([line, marker]);
+	const marker = new Marker(pick, { icon: mapIcon });
+	const line = new Polyline([pick, target], { color: "grey", dashArray: "4" });
+	return new FeatureGroup([line, marker]);
 }
 
 function onMapClick(e) {
@@ -141,10 +145,10 @@ function onMapClick(e) {
 
 	const center = location.getBounds().getCenter();
 	const distance = e.latlng.distanceTo(center);
-  let answerLayer = drawPickDiff(center, e.latlng);
-  answerLayer.addLayer(location);
-  answerLayer.addTo(map);
-  map.flyToBounds(answerLayer)
+	const answerLayer = drawPickDiff(center, e.latlng);
+	answerLayer.addLayer(location);
+	answerLayer.addTo(map);
+	map.flyToBounds(answerLayer);
 	setDialogText(distanceString(distance));
 	recordAnswer(distance, e.latlng);
 	toggleButton(true);
@@ -166,59 +170,67 @@ function gameEnded() {
 	if (window.question < window.questionIds.length - 1) {
 		return false;
 	}
-  console.debug(`Marking end!`);
-  document.querySelector("button.next").removeEventListener("click", onNextClick);
+	console.debug(`Marking end!`);
+	document
+		.querySelector("button.next")
+		.removeEventListener("click", onNextClick);
 	clearMap();
 	const answerStrings = [];
 	const answers = getAnswers();
 	for (const id in window.gameData) {
-    const gameAnswer = window.gameData[id].answer;
-    let wikiUrl = Object.hasOwn(window.gameData[id].wikis, window.selectedLanguage) ? window.gameData[id].wikis[window.selectedLanguage] : '';
-    let wikiTag = wikiUrl !== '' ? ` - <a class="wiki secondary" rel="help" href="${wikiUrl}" hreflang="${window.selectedLanguage}" target="_blank">i</a>` : '';
+		const gameAnswer = window.gameData[id].answer;
+		const wikiUrl = Object.hasOwn(
+			window.gameData[id].wikis,
+			window.selectedLanguage,
+		)
+			? window.gameData[id].wikis[window.selectedLanguage]
+			: "";
+		const wikiTag =
+			wikiUrl !== ""
+				? ` - <a class="wiki secondary" rel="help" href="${wikiUrl}" hreflang="${window.selectedLanguage}" target="_blank">i</a>`
+				: "";
 		answerStrings.push(
 			`${window.questionIds.indexOf(id) + 1}. ${distanceString(answers[id].distance, gameAnswer.properties.name)} ${wikiTag}<br/>`,
 		);
 		const location = drawLocation(gameAnswer);
-		let answerLayer = drawPickDiff(
+		const answerLayer = drawPickDiff(
 			location.getBounds().getCenter(),
 			new LatLng(answers[id].lat, answers[id].lng),
-    );
-    answerLayer.addLayer(location)
-    answerLayer.addTo(map);
+		);
+		answerLayer.addLayer(location);
+		answerLayer.addTo(map);
 	}
 	map.fitBounds(baseLocation.getBounds());
 	toggleButton(false);
-  var distance = Math.floor(totalDistance() / 1000);
+	var distance = Math.floor(totalDistance() / 1000);
 
-  let rating = getText('score_other', distance);
-  if (distance == 0) {
-    rating = getText('score_perfect', distance);
-  } else if (distance < 25) {
-    rating = getText('score_decent', distance)
-  } else if (distance < 50) {
-    rating = getText('score_medium', distance)
-  }
-	setDialogText(
-		`<em>${rating}</em><br/><br/> ${answerStrings.join("\n")}`,
-  );
-  document.querySelector("button.next").innerHTML = getText('share_title');
-  toggleButton(true);
-  document.querySelector("button.next").addEventListener("click", async () => {
-    let shareData = {
-      title: "🌍 Де...",
-      text: rating,
-      url: window.location.href,
-    };
-    try {
-      if (!navigator.canShare || !navigator.canShare(shareData)) {
-        navigator.clipboard.writeText(`${rating}\n\n${window.location.href}`);
-        return;
-      }
-      await navigator.share(shareData);
-    } catch (err) {
-      console.error(`Error: ${err}`);
-    }
-  });
+	let rating = getText("score_other", distance);
+	if (distance === 0) {
+		rating = getText("score_perfect", distance);
+	} else if (distance < 25) {
+		rating = getText("score_decent", distance);
+	} else if (distance < 50) {
+		rating = getText("score_medium", distance);
+	}
+	setDialogText(`<em>${rating}</em><br/><br/> ${answerStrings.join("\n")}`);
+	document.querySelector("button.next").innerHTML = getText("share_title");
+	toggleButton(true);
+	document.querySelector("button.next").addEventListener("click", async () => {
+		const shareData = {
+			title: "🌍 Де...",
+			text: rating,
+			url: window.location.href,
+		};
+		try {
+			if (!navigator.canShare?.(shareData)) {
+				navigator.clipboard.writeText(`${rating}\n\n${window.location.href}`);
+				return;
+			}
+			await navigator.share(shareData);
+		} catch (err) {
+			console.error(`Error: ${err}`);
+		}
+	});
 	return true;
 }
 
@@ -232,10 +244,10 @@ function getCurrentQuestion() {
 
 function clearMap() {
 	map.eachLayer((layer) => {
-    if (layer instanceof FeatureGroup) {
-      layer.clearLayers();
-      map.removeLayer(layer);
-    }
+		if (layer instanceof FeatureGroup) {
+			layer.clearLayers();
+			map.removeLayer(layer);
+		}
 	});
 }
 
@@ -244,7 +256,8 @@ function initQuestion() {
 	map.fitBounds(baseLocation.getBounds());
 	toggleButton(false);
 	setProgress();
-	document.querySelector(".prompt main p").innerHTML = getCurrentQuestion().prompts[window.selectedLanguage];
+	document.querySelector(".prompt main p").innerHTML =
+		getCurrentQuestion().prompts[window.selectedLanguage];
 }
 
 async function onNextClick() {
@@ -254,56 +267,61 @@ async function onNextClick() {
 	window.question++;
 	clearMap();
 	initQuestion();
-}function isEasy() {
-  return localStorage.getItem("mode") !== "hard"
+}
+function isEasy() {
+	return localStorage.getItem("mode") !== "hard";
 }
 
 function onDifficultyClick() {
-  let easy = isEasy();
-  switch (easy) {
-    case false:
-      localStorage.setItem("mode", "easy");
-      break;
-    default:
-      localStorage.setItem("mode", "hard");
-      break;
-  }
-  location.reload();
+	const easy = isEasy();
+	switch (easy) {
+		case false:
+			localStorage.setItem("mode", "easy");
+			break;
+		default:
+			localStorage.setItem("mode", "hard");
+			break;
+	}
+	location.reload();
 }
 
 function initGame() {
-  map.on("click", onMapClick);
-  let temp = document.getElementsByTagName("template").item(0);
-  let clon = temp.content.cloneNode(true);
-  clon.querySelector('main p').innerHTML = getText('welcome_title');
-  clon.querySelector('button.next').innerHTML = getText('next_title');
+	map.on("click", onMapClick);
+	const temp = document.getElementsByTagName("template").item(0);
+	const clon = temp.content.cloneNode(true);
+	clon.querySelector("main p").innerHTML = getText("welcome_title");
+	clon.querySelector("button.next").innerHTML = getText("next_title");
 
-  document.getElementsByTagName("main").item(0).appendChild(clon);
+	document.getElementsByTagName("main").item(0).appendChild(clon);
 
-  document.querySelector("button.difficulty").innerHTML = isEasy() ? "🌐" : "🌍"
-  document.querySelector("button.difficulty").addEventListener("click", onDifficultyClick);
-  document.querySelector("button.next").addEventListener("click", onNextClick);
+	document.querySelector("button.difficulty").innerHTML = isEasy()
+		? "🌐"
+		: "🌍";
+	document
+		.querySelector("button.difficulty")
+		.addEventListener("click", onDifficultyClick);
+	document.querySelector("button.next").addEventListener("click", onNextClick);
 }
 
 function getText(id, ...values) {
-  if (Object.hasOwn(window.messages, id) == false) {
-    console.error("Failed to fetch translation for id: ", id)
-    return id
-  }
-  const item = window.messages[id];
-  if (Object.hasOwn(item, selectedLanguage) == false) {
-    console.error("Unexpected language for id: ", id);
-    let languages = Object.keys(o).sort();
-    return format(item[languages[0]], ...values);
-  }
+	if (Object.hasOwn(window.messages, id) === false) {
+		console.error("Failed to fetch translation for id: ", id);
+		return id;
+	}
+	const item = window.messages[id];
+	if (Object.hasOwn(item, selectedLanguage) === false) {
+		console.error("Unexpected language for id: ", id);
+		const languages = Object.keys(o).sort();
+		return format(item[languages[0]], ...values);
+	}
 
-  return format(item[selectedLanguage], ...values);
+	return format(item[selectedLanguage], ...values);
 }
 
 function format(str, ...values) {
-  return str.replace(/{(\d+)}/g, function(match, index) {
-    return typeof values[index] !== 'undefined' ? values[index] : match;
-  });
+	return str.replace(/{(\d+)}/g, (match, index) =>
+		typeof values[index] !== "undefined" ? values[index] : match,
+	);
 }
 
 const base = await getData("base.geo.json");
@@ -319,7 +337,7 @@ initGame();
 window.gameData = data.data;
 window.questionIds = Object.getOwnPropertyNames(window.gameData);
 if (window.questionIds.length === 0) {
-	setDialogText('no_questions');
+	setDialogText(getText("no_questions"));
 } else {
 	const diff = window.questionIds.filter(
 		(x) => !Object.getOwnPropertyNames(getAnswers()).includes(x),

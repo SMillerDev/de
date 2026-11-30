@@ -6,7 +6,6 @@ import (
 	"html/template"
 	"log"
 	"net/http"
-	"os"
 	"path"
 	"strings"
 	"time"
@@ -16,20 +15,17 @@ import (
 	"seanmolenaar.eu/de/src/models"
 )
 
-func getAdminPassword() string {
-	return os.Getenv("ADMIN_PASSWORD")
-}
-func getAdminUser() string {
-	return os.Getenv("ADMIN_USER")
-}
-
-func getLanguages() []string {
-	langString, found := os.LookupEnv("LANGUAGES")
-	if found == false {
-		langString = "en"
+func getMessages() Messages {
+	bytes, err := AssetFS.ReadFile("js/messages.json")
+	if err != nil {
+		log.Fatalf("Translation fetching failed: %s", err)
 	}
-
-	return strings.Split(langString, ",")
+	var messages Messages
+	err = json.Unmarshal(bytes, &messages)
+	if err != nil {
+		log.Fatalf("Translation parsin failed: %s", err)
+	}
+	return messages
 }
 
 func handleDelete(w http.ResponseWriter, r *http.Request) bool {

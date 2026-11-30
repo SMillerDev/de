@@ -2,7 +2,6 @@ package ui
 
 import (
 	"embed"
-	"encoding/json"
 	"log"
 	"net/http"
 	"strings"
@@ -12,19 +11,6 @@ var AssetFS embed.FS
 
 type Messages map[string]MessageItem
 type MessageItem map[string]string
-
-func getMessages() Messages {
-	bytes, err := AssetFS.ReadFile("js/messages.json")
-	if err != nil {
-		log.Fatalf("Translation fetching failed: %s", err)
-	}
-	var messages Messages
-	err = json.Unmarshal(bytes, &messages)
-	if err != nil {
-		log.Fatalf("Translation parsin failed: %s", err)
-	}
-	return messages
-}
 
 func AssetHandler(w http.ResponseWriter, r *http.Request) {
 	path := r.URL.Path[1:]
