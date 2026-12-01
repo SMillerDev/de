@@ -3,13 +3,65 @@
 		"en": "No questions today",
 		"uk": "Сьогодні запитань немає"
 	},
+	"welcome_title": {
+		"en": "Welcome to the game, click where you think the location is.",
+		"uk": "Ласкаво просимо до гри; натисніть там, де, на вашу думку, знаходиться це місце."
+	},
+	"start_button_text": {
+		"en": "Start",
+		"uk": "Початок"
+	},
+	"start_button_title": {
+		"en": "Start the game",
+		"uk": "Розпочати гру"
+	},
+	"difficulty_button_title": {
+		"en": "Game difficulty",
+		"uk": "Складність гри"
+	},
+	"score_title": {
+		"en": "Game score",
+		"uk": "Рахунок гри"
+	},
+	"progress_title": {
+		"en": "Game progress",
+		"uk": "Прогрес у грі"
+	},
+	"next_button_text": {
+		"en": "Next",
+		"uk": "Далі"
+	},
+	"next_button_title": {
+		"en": "Next",
+		"uk": "Далі"
+	},
+	"share_button_text": {
+		"en": "Share",
+		"uk": "Поділитися"
+	},
+	"share_button_title": {
+		"en": "Share",
+		"uk": "Поділитися"
+	},
+	"share_text": {
+		"en": "I was only off by {0} km, how well can you do? Try at: {1}",
+		"uk": "Я помилився лише на {0} км — а наскільки вправним будеш ти? Спробуй тут: {1}"
+	},
+	"share_button_copied": {
+		"en": "Copied the score to clipboard",
+		"uk": "Оцінку скопійовано в буфер обміну"
+	},
 	"distance_total": {
 		"en": "Distance: {0} km",
 		"uk": "Відстань: {0} км"
 	},
 	"distance_compound": {
-		"en": "You clicked {0} {1} away from {2}",
-		"uk": "Ви натиснули за {0} {1} від {2}"
+		"en": "You clicked {0} {1} away from the location",
+		"uk": "Ви натиснули за {0} {1} від цього місця"
+	},
+	"distance_compound_named": {
+		"en": "You clicked {0} {1} away from \"{2}\"",
+		"uk": "Ви натиснули за {0} {1} від «{2}»"
 	},
 	"unit_meters": {
 		"en": "meters",
@@ -19,21 +71,17 @@
 		"en": "kilometers",
 		"uk": "кілометрів"
 	},
-	"welcome_title": {
-		"en": "Welcome to the game, click where you think the location is.",
-		"uk": "Ласкаво просимо до гри; натисніть там, де, на вашу думку, знаходиться це місце."
-	},
-	"next_title": {
-		"en": "Next",
-		"uk": "Далі"
-	},
-	"share_title": {
-		"en": "Share",
-		"uk": "Поділитися"
-	},
 	"location_reference": {
 		"en": "the location",
 		"uk": "цього місця"
+	},
+	"location_found": {
+		"en": "🎉 You found the location!",
+		"uk": "🎉 Ви знайшли цього місця!"
+	},
+	"location_found_named": {
+		"en": "🎉 You found \"{0}!\"",
+		"uk": "🎉 Ви знайшли «{0}»!"
 	},
 	"score_other": {
 		"en": "The end, you were off by {0} km",
