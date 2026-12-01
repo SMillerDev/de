@@ -40,19 +40,19 @@ img.leaflet-marker-icon {
 }
 
 a.wiki {
-    padding: 1px 11px;
-    border-radius: 20px;
-    text-decoration: none;
+	padding: 1px 11px;
+	border-radius: 20px;
+	text-decoration: none;
 }
 
 thead th a {
-    align-items: flex-end;
+	align-items: flex-end;
 }
 
-td:has(div[role=group]) {
-    width: 60px;
+td:has(div[role="group"]) {
+	width: 60px;
 }
 
 td div a {
-    white-space: nowrap;
+	white-space: nowrap;
 }
