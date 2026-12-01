@@ -39,6 +39,11 @@ if (localStorage.getItem("mode") !== "hard") {
 }
 layer.addTo(map);
 
+/**
+ *
+ * @param {string} path API path
+ * @returns {object|null} Data from the API
+ */
 async function getData(path) {
 	const url = `/api/v1/${path}`;
 	try {
@@ -54,36 +59,53 @@ async function getData(path) {
 	}
 }
 
+/** @param {boolean} show Show the button or not  */
 function toggleButton(show) {
 	document.querySelector(`article.prompt div`).style.display = show
 		? "block"
 		: "none";
 }
 
+/**
+ * @param {string} Text to set in the main dialog
+ */
 function setDialogText(text) {
 	document.querySelector(".prompt main p").innerHTML = text;
 }
 
+/**
+ * @param {*} distance The distance to the item
+ * @param {null} [name=null] The name of the item or null
+ */
 function distanceString(distance, name = null) {
+	const suffix = name === null ? "" : "_named";
 	if (distance === 0) {
-		return `🎉 You found ${name}!`;
+		return getText(`location_found${suffix}`, name);
 	}
 	var unit = getText("unit_meters");
 	if (distance > 1000) {
 		distance = distance / 1000;
 		unit = getText("unit_kilometers");
 	}
-	if (name === null) {
-		name = getText("location_reference");
-	}
-	return getText("distance_compound", Math.floor(distance), unit, name);
+	return getText(
+		`distance_compound${suffix}`,
+		Math.floor(distance),
+		unit,
+		name,
+	);
 }
 
+/** @returns {object} Answers that were given */
 function getAnswers() {
 	const answerString = localStorage.getItem("answers") || "{}";
 	return JSON.parse(answerString);
 }
 
+/**
+ * Record the answer that was given
+ * @param {number} distance Distance to the item
+ * @param {LatLng} latlng Location
+ */
 function recordAnswer(distance, latlng) {
 	const answers = getAnswers();
 	fetch(
@@ -98,6 +120,7 @@ function recordAnswer(distance, latlng) {
 	localStorage.setItem("answers", JSON.stringify(answers));
 }
 
+/** @returns {number} Total distance of the answers */
 function totalDistance() {
 	var distance = 0;
 	const answers = getAnswers();
@@ -134,6 +157,9 @@ function onMapClick(e) {
 		return;
 	}
 	console.debug(`Clicked at ${e.latlng}`);
+	const button = document.querySelector(`button.next`);
+	button.innerHTML = getText("next_button_text");
+	button.title = getText("next_button_title");
 	const location = drawLocation(getCurrentQuestion().answer).addTo(map);
 	if (location.getBounds().contains(e.latlng)) {
 		setDialogText(distanceString(0));
@@ -213,17 +239,17 @@ function gameEnded() {
 		rating = getText("score_medium", distance);
 	}
 	setDialogText(`<em>${rating}</em><br/><br/> ${answerStrings.join("\n")}`);
-	document.querySelector("button.next").innerHTML = getText("share_title");
+	const button = document.querySelector("button.next");
+	button.innerHTML = getText("share_button_text");
+	button.title = getText("share_button_title");
+
 	toggleButton(true);
-	document.querySelector("button.next").addEventListener("click", async () => {
-		const shareData = {
-			title: "🌍 Де...",
-			text: rating,
-			url: window.location.href,
-		};
+	button.addEventListener("click", async () => {
+		const shareData = getShareData();
 		try {
 			if (!navigator.canShare?.(shareData)) {
-				navigator.clipboard.writeText(`${rating}\n\n${window.location.href}`);
+				navigator.clipboard.writeText(shareData.text);
+				button.setAttribute("data-tooltip", getText("share_button_copied"));
 				return;
 			}
 			await navigator.share(shareData);
@@ -234,9 +260,21 @@ function gameEnded() {
 	return true;
 }
 
+/** @param {number} distance The distance to the answer */
+function getShareData(distance) {
+	const text = getText("share_text", distance, window.location.href);
+	return {
+		title: "🌍 Де...",
+		text: text,
+	};
+}
+
+/** @returns {string} Question ID */
 function getCurrentQuestionId() {
 	return window.questionIds[window.question];
 }
+
+/** @returns {object} Question data */
 function getCurrentQuestion() {
 	const key = getCurrentQuestionId();
 	return window.gameData[key];
@@ -290,19 +328,30 @@ function initGame() {
 	const temp = document.getElementsByTagName("template").item(0);
 	const clon = temp.content.cloneNode(true);
 	clon.querySelector("main p").innerHTML = getText("welcome_title");
-	clon.querySelector("button.next").innerHTML = getText("next_title");
+
+	const next = clon.querySelector("button.next");
+	next.innerHTML = getText("start_button_text");
+	next.title = getText("start_button_title");
+	next.addEventListener("click", onNextClick);
+
+	const difficulty = document.querySelector("button.difficulty");
+	difficulty.title = getText("difficulty_button_title");
+	difficulty.innerHTML = isEasy() ? "🌐" : "🌍";
+	difficulty.addEventListener("click", onDifficultyClick);
+
+	const score = document.querySelector("li.score");
+	score.title = getText("score_title");
+
+	const progress = document.querySelector("li.progress");
+	progress.title = getText("progress_title");
 
 	document.getElementsByTagName("main").item(0).appendChild(clon);
-
-	document.querySelector("button.difficulty").innerHTML = isEasy()
-		? "🌐"
-		: "🌍";
-	document
-		.querySelector("button.difficulty")
-		.addEventListener("click", onDifficultyClick);
-	document.querySelector("button.next").addEventListener("click", onNextClick);
 }
 
+/**
+ * @param {string} id Id for the text
+ * @param {...*} values The values to replace in the text
+ */
 function getText(id, ...values) {
 	if (Object.hasOwn(window.messages, id) === false) {
 		console.error("Failed to fetch translation for id: ", id);
