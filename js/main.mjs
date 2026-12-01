@@ -245,7 +245,7 @@ function gameEnded() {
 
 	toggleButton(true);
 	button.addEventListener("click", async () => {
-		const shareData = getShareData();
+		const shareData = getShareData(distance);
 		try {
 			if (!navigator.canShare?.(shareData)) {
 				navigator.clipboard.writeText(shareData.text);
