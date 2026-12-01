@@ -2,7 +2,7 @@ name: GitHub Actions Security Analysis with zizmor 🌈
 on:
   workflow_call:
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 jobs:
   zizmor:
     runs-on: ubuntu-latest
