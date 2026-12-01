@@ -121,8 +121,13 @@ func AdminHtmlHandler(w http.ResponseWriter, r *http.Request) {
 	if handleDelete(w, r) {
 		return
 	}
-
-	data := AdminPageData{Languages: getLanguages(), Now: time.Now()}
+	data := AdminPageData{
+		Languages:      getLanguages(),
+		Now:            time.Now(),
+		FirstAvailable: time.Now(),
+		Dates:          db.GetDateCounts(),
+		Tags:           db.GetTagCounts(),
+	}
 	where := make(map[string]string)
 	id := r.FormValue("id")
 	if r.FormValue("tag") != "" {
@@ -139,12 +144,18 @@ func AdminHtmlHandler(w http.ResponseWriter, r *http.Request) {
 	switch page {
 	case "":
 		page = "html/admin/index.html"
-		data.Dates = db.GetDateCounts()
-		data.Tags = db.GetTagCounts()
 	case "dump.json":
 		page = fmt.Sprintf("html/admin/%s.html", page)
 	default:
 		page = fmt.Sprintf("html/admin/%s.html", page)
+		for date, count := range data.Dates {
+			log.Default().Printf("Evaluating: %s=%i", date, count)
+			if count >= 5 && date == data.FirstAvailable.Format("2006-01-02") {
+				data.FirstAvailable = data.FirstAvailable.AddDate(0, 0, 1)
+				log.Default().Printf("Skipping: %s", data.FirstAvailable.Format("2006-01-02"))
+			}
+		}
+		log.Default().Printf("First: %s", data.FirstAvailable.Format("2006-01-02"))
 	}
 	if len(data.Items) == 0 && id != "" {
 		log.Default().Printf("Did not find item: %s", id)
@@ -188,10 +199,11 @@ func AdminHtmlHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 type AdminPageData struct {
-	Languages []string
-	Now       time.Time
-	Items     []models.GameItem
-	Reports   []models.ReportValues
-	Tags      map[string]int
-	Dates     map[string]int
+	Languages      []string
+	Now            time.Time
+	FirstAvailable time.Time
+	Items          []models.GameItem
+	Reports        []models.ReportValues
+	Tags           map[string]int
+	Dates          map[string]int
 }

@@ -32,11 +32,16 @@
                 </label>
                 <label>
                     Play at
-                    <input name="playat" type="date" value="{{ .Now.Format "2006-01-02" }}" min="{{ .Now.Format "2006-01-02" }}"/>
+                    <input name="playat" type="date" value="{{ .FirstAvailable.Format "2006-01-02" }}" min="{{ .Now.Format "2006-01-02" }}"/>
                 </label>
                 <label>
                     Tags
-                    <input name="tags" type="text"/>
+                    <input name="tags" type="text" list="tags"/>
+                    <datalist id="tags">
+                      {{ range $tag, $count := .Tags }}
+                      <option value="{{ $tag }}">
+                      {{ end }}
+                    </datalist>
                 </label>
                 {{ range $language := .Languages }}
                 <label>

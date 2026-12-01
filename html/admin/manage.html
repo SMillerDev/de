@@ -1,5 +1,6 @@
 {{ $languages := .Languages }}
 {{ $now := .Now }}
+{{ $firstAvailable := .FirstAvailable }}
 <!doctype html>
 <html lang="{{ index $languages 0 }}">
 
@@ -36,7 +37,7 @@
                 </label>
                 <label>
                     Play at
-                    <input name="playat" type="date" min="{{ $now.Format "2006-01-02" }}" value="{{ if $item.PlayAt.IsZero }}{{else}}{{ $item.PlayAt.Format "2006-01-02" }}{{end}}" />
+                    <input name="playat" type="date" min="{{ if $item.PlayAt.IsZero }}{{ $firstAvailable.Format "2006-01-02" }}{{end}}" value="{{ if $item.PlayAt.IsZero }}{{else}}{{ $item.PlayAt.Format "2006-01-02" }}{{end}}" />
                 </label>
                 <label>
                     Tags
