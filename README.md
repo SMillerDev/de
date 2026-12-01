@@ -4,6 +4,8 @@ A location guessing game inspired by <https://polderprikker.nl>
 
 This game is made only for my entertainment, so no LLMs were used in the process.
 
+The name гра-де (hra-de) is "Game of where" in ukrainian and sounds like guess (raden) in dutch.
+
 ## Thanks
 
 - Map by [Leaflet](https://github.com/Leaflet/Leaflet)
