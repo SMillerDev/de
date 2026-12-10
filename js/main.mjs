@@ -231,6 +231,7 @@ function gameEnded() {
 	var distance = Math.floor(totalDistance() / 1000);
 
 	let rating = getText("score_other", distance);
+	const tryAgain = getText("score_try_again");
 	if (distance === 0) {
 		rating = getText("score_perfect", distance);
 	} else if (distance < 25) {
@@ -238,7 +239,9 @@ function gameEnded() {
 	} else if (distance < 50) {
 		rating = getText("score_medium", distance);
 	}
-	setDialogText(`<em>${rating}</em><br/><br/> ${answerStrings.join("\n")}`);
+	setDialogText(
+		`<em>${rating}</em> ${tryAgain}<br/><br/> ${answerStrings.join("\n")}`,
+	);
 	const button = document.querySelector("button.next");
 	button.innerHTML = getText("share_button_text");
 	button.title = getText("share_button_title");

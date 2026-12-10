@@ -32,16 +32,16 @@
 		"uk": "Далі"
 	},
 	"next_button_title": {
-		"en": "Next",
-		"uk": "Далі"
+		"en": "Next question",
+		"uk": "Наступне запитання"
 	},
 	"share_button_text": {
 		"en": "Share",
 		"uk": "Поділитися"
 	},
 	"share_button_title": {
-		"en": "Share",
-		"uk": "Поділитися"
+		"en": "Share your result",
+		"uk": "Поділіться своїм результатом"
 	},
 	"share_text": {
 		"en": "I was only off by {0} km, how well can you do? Try at: {1}",
@@ -98,5 +98,9 @@
 	"score_perfect": {
 		"en": "Perfect, you found all locations!",
 		"uk": "Чудово, ви знайшли всі місця!"
+	},
+	"score_try_again": {
+		"en": "Try again tomorrow",
+		"uk": "Спробуйте ще раз завтра"
 	}
 }
