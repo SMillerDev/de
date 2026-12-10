@@ -141,6 +141,7 @@ func AdminHtmlHandler(w http.ResponseWriter, r *http.Request) {
 		log.Printf("Filtering on id: %s", id)
 	}
 	data.Items = db.GetDBItems(10000, where)
+	data.ActiveFilter = where
 	switch page {
 	case "":
 		page = "html/admin/index.html"
@@ -206,4 +207,5 @@ type AdminPageData struct {
 	Reports        []models.ReportValues
 	Tags           map[string]int
 	Dates          map[string]int
+	ActiveFilter   map[string]string
 }

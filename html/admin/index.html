@@ -1,4 +1,5 @@
 {{ $now := .Now.Format "2006-01-02" }}
+{{ $filter := .ActiveFilter }}
 <!doctype html>
 <html lang="en">
     <head>
@@ -29,13 +30,13 @@
               <div>
                   <em>Tags</em><br/>
                   {{ range $tag, $count := .Tags }}
-                  {{ if eq $tag "" }}<a href="/admin">none</a>{{ else }}<a href="/admin?tag={{ lower $tag }}">{{ $tag }}</a>{{ end }}: {{ $count }}<br/>
+                  {{ if eq $tag "" }}<a href="/admin">none</a>{{ else }}<a href="/admin?tag={{ lower $tag }}" {{ if eq (index $filter "tags") $tag }}aria-current="page"{{end}}>{{ $tag }}</a>{{ end }}: {{ $count }}<br/>
                   {{ end }}
               </div>
               <div>
                   <em>Dates</em><br/>
                   {{ range $date, $count := .Dates }}
-                  <a href="/admin?date={{ lower $date }}">{{ $date }}</a>: {{ $count }}{{ if eq $count 5 }} ✅{{ end }}{{ if eq $date $now }} - <em>Today</em>{{ end }}<br/>
+                  <a href="/admin?date={{ lower $date }}" {{ if eq (index $filter "playAt") $date }}aria-current="page"{{end}}>{{ $date }}</a>: {{ $count }}{{ if eq $count 5 }} ✅{{ end }}{{ if eq $date $now }} - <em>Today</em>{{ end }}<br/>
                   {{ end }}
               </div>
             </div>
