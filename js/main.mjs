@@ -29,12 +29,12 @@ if (localStorage.getItem("mode") !== "hard") {
 	layer = new TileLayer(window.mapUrls.easy, {
 		maxZoom: 19,
 		attribution:
-			'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+			'<a href="https://github.com/SMillerDev/de" target="_blank">About the game</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 	});
 } else {
 	layer = new TileLayer(window.mapUrls.hard, {
 		attribution:
-			"Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community",
+			'<a href="https://github.com/SMillerDev/de" target="_blank">About the game</a> | Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
 	});
 }
 layer.addTo(map);
@@ -131,15 +131,16 @@ function totalDistance() {
 }
 
 function setProgress() {
-	const progress = `${window.question === window.questionIds.length ? window.question : window.question + 1} / ${window.questionIds.length}`;
-	document.querySelector("nav li.progress").innerHTML = progress;
+	const score = document.querySelector("nav li.score");
+	score.querySelector("progress").value =
+		window.question === window.questionIds.length
+			? window.question
+			: window.question + 1;
+	score.querySelector("progress").max = window.questionIds.length;
 
-	var distance = Math.floor(totalDistance() / 1000);
-	document.querySelector("nav li.score").style.display = "block";
-	document.querySelector("nav li.score").innerHTML = getText(
-		"distance_total",
-		distance,
-	);
+	const distance = Math.floor(totalDistance() / 1000);
+	score.style.display = "block";
+	score.querySelector("span").innerHTML = getText("distance_total", distance);
 }
 
 function drawLocation(location) {
@@ -342,7 +343,9 @@ function initGame() {
 	const score = document.querySelector("li.score");
 	score.title = getText("score_title");
 
-	const progress = document.querySelector("li.progress");
+	const progress = score.querySelector("progress");
+	progress.value = 1;
+	progress.max = 10;
 	progress.title = getText("progress_title");
 
 	document.getElementsByTagName("main").item(0).appendChild(clon);
