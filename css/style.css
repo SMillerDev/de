@@ -19,6 +19,16 @@ main.game #map {
 	bottom: 0;
 }
 
+li.score {
+	position: relative;
+}
+li.score progress {
+	position: absolute;
+	bottom: calc(2px - var(--pico-nav-element-spacing-vertical));
+	left: 0;
+	right: 0;
+}
+
 article.prompt {
 	position: absolute;
 	bottom: var(--pico-spacing);

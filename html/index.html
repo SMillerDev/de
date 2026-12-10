@@ -21,11 +21,9 @@
         <nav>
             <ul>
                 <li><strong>🌍 Де...</strong></li>
-                <li><a href="https://github.com/SMillerDev/de" target="_blank">?</a></li>
             </ul>
             <ul>
-                <li class="progress" title="Game progress">0/0</li>
-                <li class="score" title="Game score">Distance: <span>0m</span></li>
+                <li class="score" title="Game score"><span>Distance: 0m</span><progress value="0" max="0" /></li>
                 <li><button type="button" class="difficulty" title="Game difficulty">🌍</button></li>
                 {{ range .Languages }}
                 <li><a href="/?language={{ . }}" {{ if eq . $language }}aria-current="page"{{end}}>{{ . }}</a></li>
