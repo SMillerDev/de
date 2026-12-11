@@ -20,6 +20,7 @@ var htmlFS embed.FS
 var Version string
 
 func main() {
+	log.Default().Printf("Starting de %s", Version)
 	src.InitDB()
 	src.SeedDB()
 	defer src.DbClose()

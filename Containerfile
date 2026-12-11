@@ -1,14 +1,18 @@
 ARG BUILD_VERSION="0.0.0"
 
+# NODE STAGE
 FROM node:lts AS node-builder
 
 WORKDIR /build
 
 COPY . ./
 
+ARG BUILD_VERSION
 ENV VERSION=${BUILD_VERSION}
 RUN ./build.sh js
 
+
+# GO STAGE
 FROM golang:alpine AS go-builder
 
 WORKDIR /build
@@ -18,11 +22,13 @@ COPY . ./
 COPY --from=node-builder /build/css/* /build/css
 COPY --from=node-builder /build/js/* /build/js
 
-RUN apk add --update gcc musl-dev sqlite-dev
-
+ARG BUILD_VERSION
 ENV VERSION=${BUILD_VERSION}
-RUN ./build.sh go
+RUN apk add --update gcc musl-dev sqlite-dev && \
+    ./build.sh go
 
+
+## Final image
 FROM alpine:latest
 
 RUN apk add --update sqlite
