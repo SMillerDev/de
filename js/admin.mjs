@@ -1,4 +1,4 @@
-import { GeoJSON, LeafletMap, Path, TileLayer } from "leaflet";
+import { GeoJSON, LeafletMap, Path, TileLayer } from "./leaflet.min.js";
 
 const map = new LeafletMap("map", {
 	zoomControl: false,
@@ -162,7 +162,7 @@ async function fillFields() {
 	for (const langKey in window.supportedLanguages) {
 		const lang = window.supportedLanguages[langKey];
 		const excerpt = await getExcerpt(titles[lang], lang);
-		if (excerpt !== null) {
+		if (excerpt !== null && excerpt !== undefined) {
 			setIfNotPresent(`input[name=prompt-${lang}`, excerpt);
 			setIfNotPresent(
 				`input[name=wiki-${lang}`,

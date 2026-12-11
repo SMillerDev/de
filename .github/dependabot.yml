@@ -1,15 +1,46 @@
 version: 2
-updates:
-  - package-ecosystem: "gomod"
-    directory: "/"
-    schedule:
-      interval: weekly
-    cooldown:
-      default-days: 7
 
-  - package-ecosystem: "github-actions"
+multi-ecosystem-groups:
+  infrastructure:
+    schedule:
+      interval: "weekly"
+  code:
+    schedule:
+      interval: "weekly"
+
+updates:
+  - package-ecosystem: gomod
     directory: "/"
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: "code"
+
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: "code"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: "infrastructure"
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    patterns: ["*"]
+    multi-ecosystem-group: "infrastructure"

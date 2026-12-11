@@ -28,6 +28,10 @@ type GameItem struct {
 	ReportsCount int               `json:"-"`
 }
 
+func (item *GameItem) GetName() string {
+	return item.Answer.Properties.Name
+}
+
 type TodayApiResponse struct {
 	PlayDate string              `json:"playDate,case:ignore"`
 	Data     map[string]GameItem `json:"data,case:ignore"`

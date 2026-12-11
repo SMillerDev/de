@@ -4,26 +4,21 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
-        />
-        <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css"
-        />
-        <link rel="stylesheet" href="/css/style.css" />
-        <title>🌍 Де... | Admin</title>
-        <script type="importmap">
-            {
-                "imports": {
-                    "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"
-                }
-            }
-        </script>
+        <link rel="stylesheet" href="/css/pico.min.css" />
+        <link rel="stylesheet" href="/css/leaflet.min.css" />
+        <link rel="stylesheet" href="/css/style.min.css" />
+        <title>🌍 Де... | Admin | Reports -  {{ (index .Items 0).GetName }}</title>
+        <script type="importmap">{ "imports": { "leaflet": "/js/leaflet.min.js" } }</script>
     </head>
     <body>
         <main class="container-fluid">
+            <nav aria-label="breadcrumb">
+                <ul>
+                    <li><a href="/admin">🌍 Де... | Admin</a></li>
+                    <li>Reports</li>
+                    <li>{{ (index .Items 0).GetName }}</li>
+                </ul>
+            </nav>
             <div id="map" style="height: 500px;"></div>
         </main>
         <script type="module">
@@ -42,7 +37,7 @@
             		'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
             }).addTo(map);
 
-            import {HeatLayer} from 'https://cdn.jsdelivr.net/npm/leaflet.heat@1.0.1/dist/leaflet-heat.js';
+            import {HeatLayer} from '/js/leaflet-heat.min.js';
             const heat = new HeatLayer(data, {maxZoom: 10}).addTo(map);
             new GeoJSON(item).addTo(map);
         </script>

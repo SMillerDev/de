@@ -7,7 +7,7 @@ import {
 	Marker,
 	Polyline,
 	TileLayer,
-} from "leaflet";
+} from "./leaflet.min.js";
 
 window.gameData = {};
 window.question = -1;

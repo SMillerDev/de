@@ -8,26 +8,20 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
-        />
-        <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css"
-        />
-        <link rel="stylesheet" href="/css/style.css" />
-        <title>🌍 Де... | Admin | Edit</title>
-        <script type="importmap">
-            {
-                "imports": {
-                    "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"
-                }
-            }
-        </script>
+        <link rel="stylesheet" href="/css/pico.min.css" />
+        <link rel="stylesheet" href="/css/leaflet.min.css" />
+        <link rel="stylesheet" href="/css/style.min.css" />
+        <title>🌍 Де... | Admin | Edit - {{ (index .Items 0).GetName }}</title>
     </head>
     <body>
         <main class="container-fluid">
+            <nav aria-label="breadcrumb">
+                <ul>
+                    <li><a href="/admin">🌍 Де... | Admin</a></li>
+                    <li>Edit</li>
+                    <li>{{ (index .Items 0).GetName }}</li>
+                </ul>
+            </nav>
             {{ range $item := .Items }}
             <form method="post">
                 <input type="hidden" name="id" value="{{ $item.Id }}" />
@@ -71,6 +65,6 @@
             {{ end }}
         </main>
         <script>window.supportedLanguages = {{ $languages }};</script>
-        <script type="module" src="/js/admin.mjs"></script>
+        <script type="module" src="/js/admin.min.mjs"></script>
     </body>
 </html>
