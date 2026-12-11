@@ -1,5 +1,10 @@
 #!/usr/bin/env sh
 
+if [ -z "$VERSION" ]; then
+    echo "No version set, using 0.0.0-dev"
+    VERSION="0.0.0-dev"
+fi
+
 if [ "$1" != "go" ]; then
     npm install
 
@@ -24,10 +29,6 @@ if [ "$1" != "js" ]; then
         tags="linux"
     elif [ "$uname" = "Darwin" ]; then
         tags="libsqlite3 darwin"
-    fi
-    if [ -z "$VERSION" ]; then
-        echo "No version set, using 0.0.0-dev"
-        VERSION="0.0.0-dev"
     fi
     go build -o build/de -tags "$tags" -ldflags "-X main.Version=$VERSION"
 fi
