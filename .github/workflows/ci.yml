@@ -123,6 +123,7 @@ jobs:
           provenance: mode=max
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: BUILD_VERSION=0.0.0-release
 
   deploy:
     runs-on: ubuntu-slim

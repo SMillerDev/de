@@ -1,9 +1,12 @@
+ARG BUILD_VERSION="0.0.0"
+
 FROM node:lts AS node-builder
 
 WORKDIR /build
 
 COPY . ./
 
+ENV VERSION=${BUILD_VERSION}
 RUN ./build.sh js
 
 FROM golang:alpine AS go-builder
@@ -17,6 +20,7 @@ COPY --from=node-builder /build/js/* /build/js
 
 RUN apk add --update gcc musl-dev sqlite-dev
 
+ENV VERSION=${BUILD_VERSION}
 RUN ./build.sh go
 
 FROM alpine:latest

@@ -37,6 +37,7 @@
             </article>
         </template>
         <script>
+          window.version = {{ .Version }};
           window.selectedLanguage = {{ .Language }};
           window.mapUrls = {{ .MapUrls }};
           window.messages = {{ .Messages }};

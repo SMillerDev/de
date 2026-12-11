@@ -17,6 +17,8 @@ var assetFS embed.FS
 //go:embed html/*
 var htmlFS embed.FS
 
+var Version string
+
 func main() {
 	src.InitDB()
 	src.SeedDB()
@@ -24,6 +26,7 @@ func main() {
 
 	src.SetAssetFS(assetFS)
 	src.SetHtmlFS(htmlFS)
+	src.SetVersion(Version)
 	http.Handle("/api/{version}/{api}", gziphandler.GzipHandler(src.ApiHandler()))
 
 	http.Handle("GET /css/", gziphandler.GzipHandler(src.AssetHandler()))

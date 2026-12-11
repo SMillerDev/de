@@ -19,10 +19,15 @@ if [ "$1" != "js" ]; then
     go tool minify --type js --output js/admin.min.mjs js/admin.mjs
     go tool minify --type css --output css/style.min.css css/style.css
     tags=""
-    if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+    uname=$(uname -s)
+    if [ "$uname" = "Linux" ]; then
         tags="linux"
-    elif [[ "$OSTYPE" == "darwin"* ]]; then
-        tags="libsqlite3 darwin arm64"
+    elif [ "$uname" = "Darwin" ]; then
+        tags="libsqlite3 darwin"
     fi
-    go build -o build/de -tags "$tags"
+    if [ -z "$VERSION" ]; then
+        echo "No version set, using 0.0.0-dev"
+        VERSION="0.0.0-dev"
+    fi
+    go build -o build/de -tags "$tags" -ldflags "-X main.Version=$VERSION"
 fi
