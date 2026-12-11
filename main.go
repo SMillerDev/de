@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/NYTimes/gziphandler"
 	"seanmolenaar.eu/de/src"
 )
 
@@ -16,6 +17,8 @@ var assetFS embed.FS
 //go:embed html/*
 var htmlFS embed.FS
 
+var Version string
+
 func main() {
 	src.InitDB()
 	src.SeedDB()
@@ -23,19 +26,20 @@ func main() {
 
 	src.SetAssetFS(assetFS)
 	src.SetHtmlFS(htmlFS)
-	http.HandleFunc("/api/{version}/{api}", src.ApiHandler)
+	src.SetVersion(Version)
+	http.Handle("/api/{version}/{api}", gziphandler.GzipHandler(src.ApiHandler()))
 
-	http.HandleFunc("GET /css/", src.AssetHandler)
-	http.HandleFunc("GET /js/", src.AssetHandler)
-	http.HandleFunc("GET /img/", src.AssetHandler)
-	http.HandleFunc("GET /favicon.ico", src.AssetHandler)
+	http.Handle("GET /css/", gziphandler.GzipHandler(src.AssetHandler()))
+	http.Handle("GET /js/", gziphandler.GzipHandler(src.AssetHandler()))
+	http.Handle("GET /img/", gziphandler.GzipHandler(src.AssetHandler()))
+	http.Handle("GET /favicon.ico", gziphandler.GzipHandler(src.AssetHandler()))
 
-	http.HandleFunc("/admin", src.AdminHtmlHandler)
-	http.HandleFunc("/admin/{page}", src.AdminHtmlHandler)
+	http.Handle("/admin", gziphandler.GzipHandler(src.AdminHtmlHandler()))
+	http.Handle("/admin/{page}", gziphandler.GzipHandler(src.AdminHtmlHandler()))
 
-	http.HandleFunc("GET /health", src.HealthHandler)
+	http.Handle("GET /health", gziphandler.GzipHandler(src.HealthHandler()))
 
-	http.HandleFunc("GET /{$}", src.HtmlHandler)
+	http.Handle("GET /{$}", gziphandler.GzipHandler(src.HtmlHandler()))
 
 	port, found := os.LookupEnv("PORT")
 	if found == false {

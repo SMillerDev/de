@@ -5,3 +5,9 @@ dist/
 
 data/dump.json
 node_modules
+
+# Minified files
+js/*.js.map
+js/*.min.js
+js/*.min.mjs
+css/*.min.css

@@ -1,12 +1,27 @@
-FROM golang:alpine AS builder
+ARG BUILD_VERSION="0.0.0"
+
+FROM node:lts AS node-builder
 
 WORKDIR /build
 
 COPY . ./
 
+ENV VERSION=${BUILD_VERSION}
+RUN ./build.sh js
+
+FROM golang:alpine AS go-builder
+
+WORKDIR /build
+
+COPY . ./
+
+COPY --from=node-builder /build/css/* /build/css
+COPY --from=node-builder /build/js/* /build/js
+
 RUN apk add --update gcc musl-dev sqlite-dev
 
-RUN CGO_ENABLED=1 go build -o dist/de -tags "linux"
+ENV VERSION=${BUILD_VERSION}
+RUN ./build.sh go
 
 FROM alpine:latest
 
@@ -15,7 +30,7 @@ RUN apk add --update sqlite
 WORKDIR /app
 
 ARG TARGETPLATFORM
-COPY --from=builder /build/dist/de /app/de
+COPY --from=go-builder /build/build/de /app/de
 
 ENV PORT="8085"
 ENV DATADIR="/data"

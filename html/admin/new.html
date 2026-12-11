@@ -5,26 +5,19 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css"
-        />
-        <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.css"
-        />
-        <link rel="stylesheet" href="/css/style.css" />
+        <link rel="stylesheet" href="/css/pico.min.css" />
+        <link rel="stylesheet" href="/css/leaflet.min.css" />
+        <link rel="stylesheet" href="/css/style.min.css" />
         <title>🌍 Де... | Admin | New</title>
-        <script type="importmap">
-            {
-                "imports": {
-                    "leaflet": "https://cdn.jsdelivr.net/npm/leaflet@2.0.0-beta.5/dist/leaflet.js"
-                }
-            }
-        </script>
     </head>
     <body>
         <main class="container-fluid">
+            <nav aria-label="breadcrumb">
+                <ul>
+                    <li><a href="/admin">🌍 Де... | Admin</a></li>
+                    <li>New</li>
+                </ul>
+            </nav>
             <form method="post">
                 <label>
                     Name
@@ -66,6 +59,6 @@
             </form>
         </main>
         <script>window.supportedLanguages = {{ .Languages }};</script>
-        <script type="module" src="/js/admin.mjs"></script>
+        <script type="module" src="/js/admin.min.mjs"></script>
     </body>
 </html>

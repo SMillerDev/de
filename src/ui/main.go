@@ -8,6 +8,8 @@ import (
 	"slices"
 )
 
+var Version string
+
 var HtmlFS embed.FS
 
 func HtmlHandler(w http.ResponseWriter, r *http.Request) {
@@ -20,6 +22,7 @@ func HtmlHandler(w http.ResponseWriter, r *http.Request) {
 		Languages: getLanguages(),
 		Messages:  getMessages(),
 		MapUrls:   getMapUrls(),
+		Version:   Version,
 	}
 
 	w.Header().Add("Content-Type", "text/html; charset=utf-8")
@@ -52,6 +55,7 @@ type MainPageData struct {
 	Languages []string
 	Messages  Messages
 	MapUrls   MapUrls
+	Version   string
 }
 
 func getSelectedLanguage(r *http.Request) string {

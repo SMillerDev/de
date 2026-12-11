@@ -7,22 +7,22 @@ import (
 	"seanmolenaar.eu/de/src/ui"
 )
 
-func AssetHandler(w http.ResponseWriter, r *http.Request) {
-	ui.AssetHandler(w, r)
+func AssetHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { ui.AssetHandler(w, r) })
 }
 
-func AdminHtmlHandler(w http.ResponseWriter, r *http.Request) {
-	ui.AdminHtmlHandler(w, r)
+func AdminHtmlHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { ui.AdminHtmlHandler(w, r) })
 }
 
-func HtmlHandler(w http.ResponseWriter, r *http.Request) {
-	ui.HtmlHandler(w, r)
+func HtmlHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { ui.HtmlHandler(w, r) })
 }
 
-func ApiHandler(w http.ResponseWriter, r *http.Request) {
-	api.ApiHandler(w, r)
+func ApiHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { api.ApiHandler(w, r) })
 }
 
-func HealthHandler(w http.ResponseWriter, r *http.Request) {
-	api.HealthHandler(w, r)
+func HealthHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { api.HealthHandler(w, r) })
 }
