@@ -26,14 +26,15 @@ const map = new LeafletMap("map", { zoomControl: false }).setView(
 );
 
 let layer = null;
+const attributionPrefix = `<a href="https://github.com/SMillerDev/de" target="_blank">de ${window.gameVersion}</a>`;
 if (localStorage.getItem("mode") !== "hard") {
 	layer = new TileLayer(window.mapUrls.easy, {
 		maxZoom: 19,
-		attribution: `<a href="https://github.com/SMillerDev/de" target="_blank">de ${window.gameVersion}</a> | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>`,
+		attribution: `${attributionPrefix} | &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>`,
 	});
 } else {
 	layer = new TileLayer(window.mapUrls.hard, {
-		attribution: `<a href="https://github.com/SMillerDev/de" target="_blank">de ${window.gameVersion}</a> | Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community`,
+		attribution: `${attributionPrefix} | Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community`,
 	});
 }
 layer.addTo(map);
